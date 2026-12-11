@@ -143,6 +143,45 @@
     .rtitle{display:none}
     .btn{padding:8px 14px;font-size:12px}
   }
+
+  /* ---- page browser, zoom, and the reading surface ---- */
+  :root{--gold:#d8a23e}
+  .topactions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .gridbtn{
+    font:inherit;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);background:transparent;border:1px solid rgba(255,255,255,.16);
+    border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap;
+  }
+  .gridbtn:hover{color:var(--ink);border-color:rgba(255,255,255,.34)}
+  #pagebox{transform-origin:50% 50%;will-change:transform}
+  .leaf{user-select:none;-webkit-user-select:none}
+  #pages{position:fixed;inset:0;z-index:9998;background:rgba(9,9,10,.975);
+    display:none;flex-direction:column;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  #pages.open{display:flex}
+  .phead{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:clamp(12px,2vh,20px) clamp(14px,3vw,28px);border-bottom:1px solid var(--line);
+    flex:0 0 auto;position:relative;z-index:3;background:#0a0a0b}
+  .ptitle{font-family:Georgia,"Times New Roman",Times,serif;font-size:13.5px;color:var(--muted);letter-spacing:.02em}
+  .pclose{
+    font:inherit;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);background:transparent;border:1px solid rgba(255,255,255,.16);
+    border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap;
+  }
+  .pclose:hover{color:var(--ink);border-color:rgba(255,255,255,.34)}
+  .pgrid{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:clamp(12px,2.4vw,24px);
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(72px,15vw,102px),1fr));
+    gap:clamp(8px,1.4vw,14px);align-content:start}
+  .pcell{appearance:none;border:0;background:transparent;padding:0;cursor:pointer;
+    font:inherit;color:var(--muted);font-size:11px;letter-spacing:.08em;text-align:center}
+  .pcell img{width:100%;height:auto;aspect-ratio:2274/1403;display:block;border-radius:2px;background:#fff;
+    box-shadow:0 6px 18px rgba(0,0,0,.5);
+    transition:transform .18s ease,box-shadow .18s ease}
+  .pcell:hover img{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.62)}
+  .pcell span{display:block;margin-top:6px}
+  .pcell.cur img{outline:2px solid var(--gold);outline-offset:2px}
+  .pcell.cur span{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -150,7 +189,10 @@
   <div class="rtop">
     <a class="back" href="index.html">&larr; BHAKUM SERIES</a>
     <span class="rtitle">The Art of Dying While Living</span>
-    <button class="fsbtn" id="fs" type="button" aria-pressed="false">Full screen</button>
+    <div class="topactions">
+      <button class="gridbtn" id="gridbtn" type="button" aria-expanded="false" aria-controls="pages">Pages</button>
+      <button class="fsbtn" id="fs" type="button" aria-pressed="false">Full screen</button>
+    </div>
   </div>
 
   <div class="stage" id="stage">
@@ -181,6 +223,13 @@
       <button id="restart" type="button" hidden>Start from the beginning</button>
     </p>
     <div class="chips" id="chips" hidden><span class="label">Saved</span></div>
+  </div>
+  <div id="pages" role="dialog" aria-modal="true" aria-label="All pages">
+    <div class="phead">
+      <span class="ptitle">All pages</span>
+      <button class="pclose" id="pclose" type="button">Close</button>
+    </div>
+    <div class="pgrid" id="pgrid"></div>
   </div>
 </main>
 
@@ -219,13 +268,16 @@
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
-      if (!raw) return;
-      var o = JSON.parse(raw);
-      if (o && typeof o.page === 'number' && o.page >= 1 && o.page <= TOTAL) state.page = Math.floor(o.page);
-      if (o && Array.isArray(o.marks)) {
-        state.marks = o.marks.filter(function (m) { return typeof m === 'number' && m >= 1 && m <= TOTAL; });
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o.page === 'number' && o.page >= 1 && o.page <= TOTAL) state.page = Math.floor(o.page);
+        if (o && Array.isArray(o.marks)) {
+          state.marks = o.marks.filter(function (m) { return typeof m === 'number' && m >= 1 && m <= TOTAL; });
+        }
       }
     } catch (e) {}
+    var fromUrl = pageFromUrl();
+    if (fromUrl) state.page = fromUrl;
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
@@ -340,6 +392,8 @@
     ui();
     paint();
     preloadAround();
+    syncUrl();
+    resetZoom();
   }
 
   function stepNext() {
@@ -387,16 +441,19 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.target === jump) return;
+    if (document.getElementById('pages').classList.contains('open')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); go(stepNext()); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(stepPrev()); }
   });
 
   var tx = null, ty = null;
   pagebox.addEventListener('touchstart', function (e) {
-    if (e.touches.length === 1) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }
+    if (e.touches.length === 1 && !zoomed()) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }
+    else { tx = null; }
   }, { passive: true });
   pagebox.addEventListener('touchend', function (e) {
     if (tx === null) return;
+    if (zoomed() || e.changedTouches.length !== 1) { tx = null; return; }
     var t = e.changedTouches[0];
     var dx = t.clientX - tx, dy = t.clientY - ty;
     tx = null;
@@ -441,11 +498,171 @@
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 120); });
   window.addEventListener('orientationchange', function () { setTimeout(layout, 250); });
 
+
+  /* ---- the page number in the address bar, so a link can point at a page ---- */
+  function pageFromUrl() {
+    try {
+      var m = /[?&]page=(\d{1,3})/.exec(window.location.search);
+      if (!m) return 0;
+      var n = parseInt(m[1], 10);
+      return (n >= 1 && n <= TOTAL) ? n : 0;
+    } catch (e) { return 0; }
+  }
+  function syncUrl() {
+    try {
+      if (!window.history || !history.replaceState) return;
+      history.replaceState({ page: state.page }, '', window.location.pathname + '?page=' + state.page);
+    } catch (e) {}
+  }
+  window.addEventListener('popstate', function () {
+    var n = pageFromUrl();
+    if (n && n !== state.page) go(n);
+  });
+
+  /* ---- zoom: pinch on a phone, double tap anywhere, drag to look around ---- */
+  var zoom = { s: 1, x: 0, y: 0, d0: 0, s0: 1, x0: 0, y0: 0, px: 0, py: 0, pan: false, tapT: 0, tapX: 0, tapY: 0 };
+
+  function zoomed() { return zoom.s > 1.01; }
+  function clampPan() {
+    var w = pagebox.offsetWidth, h = pagebox.offsetHeight;
+    var mx = (zoom.s - 1) * w / 2, my = (zoom.s - 1) * h / 2;
+    zoom.x = Math.max(-mx, Math.min(mx, zoom.x));
+    zoom.y = Math.max(-my, Math.min(my, zoom.y));
+  }
+  function applyZoom() {
+    pagebox.style.transform = 'translate3d(' + zoom.x + 'px,' + zoom.y + 'px,0) scale(' + zoom.s + ')';
+    if (zoomed()) pagebox.classList.add('zoomed'); else pagebox.classList.remove('zoomed');
+  }
+  function resetZoom() {
+    zoom.s = 1; zoom.x = 0; zoom.y = 0; zoom.d0 = 0; zoom.pan = false;
+    pagebox.style.transform = '';
+    pagebox.classList.remove('zoomed');
+  }
+  function toggleZoom() {
+    if (zoomed()) { resetZoom(); return; }
+    zoom.s = 2.2; zoom.x = 0; zoom.y = 0;
+    clampPan(); applyZoom();
+  }
+  function dist(a, b) {
+    var dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+    return Math.sqrt(dx * dx + dy * dy) || 0;
+  }
+
+  pagebox.addEventListener('touchstart', function (e) {
+    if (e.touches.length === 2) {
+      zoom.pan = false;
+      zoom.d0 = dist(e.touches[0], e.touches[1]);
+      zoom.s0 = zoom.s; zoom.x0 = zoom.x; zoom.y0 = zoom.y;
+    } else if (e.touches.length === 1 && zoomed()) {
+      zoom.pan = true;
+      zoom.px = e.touches[0].clientX; zoom.py = e.touches[0].clientY;
+      zoom.x0 = zoom.x; zoom.y0 = zoom.y;
+    }
+  }, { passive: true });
+
+  pagebox.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2 && zoom.d0 > 0) {
+      e.preventDefault();
+      zoom.s = Math.max(1, Math.min(4, zoom.s0 * dist(e.touches[0], e.touches[1]) / zoom.d0));
+      if (zoom.s <= 1.01) { zoom.s = 1; zoom.x = 0; zoom.y = 0; }
+      clampPan(); applyZoom();
+    } else if (zoom.pan && e.touches.length === 1 && zoomed()) {
+      e.preventDefault();
+      zoom.x = zoom.x0 + (e.touches[0].clientX - zoom.px);
+      zoom.y = zoom.y0 + (e.touches[0].clientY - zoom.py);
+      clampPan(); applyZoom();
+    }
+  }, { passive: false });
+
+  pagebox.addEventListener('touchend', function (e) {
+    if (e.touches.length === 0) {
+      zoom.pan = false; zoom.d0 = 0;
+      if (zoom.s < 1.05) { resetZoom(); }
+      if (e.changedTouches.length === 1) {
+        var t = e.changedTouches[0], now = Date.now();
+        if (now - zoom.tapT < 320 && Math.abs(t.clientX - zoom.tapX) < 32 && Math.abs(t.clientY - zoom.tapY) < 32) {
+          toggleZoom(); zoom.tapT = 0;
+        } else {
+          zoom.tapT = now; zoom.tapX = t.clientX; zoom.tapY = t.clientY;
+        }
+      }
+    }
+  }, { passive: true });
+
+  pagebox.addEventListener('dblclick', function (e) { e.preventDefault(); toggleZoom(); });
+
+  /* ---- the page browser ---- */
+  var pagesEl = document.getElementById('pages');
+  var gridEl = document.getElementById('pgrid');
+  var gridBtn = document.getElementById('gridbtn');
+  var pcloseEl = document.getElementById('pclose');
+  var gridBuilt = false;
+
+  function buildGrid() {
+    if (gridBuilt) return;
+    gridBuilt = true;
+    var frag = document.createDocumentFragment();
+    for (var i = 1; i <= TOTAL; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pcell';
+      b.setAttribute('data-p', String(i));
+      b.setAttribute('aria-label', 'Go to page ' + i);
+      var im = document.createElement('img');
+      im.loading = 'lazy';
+      im.decoding = 'async';
+      im.alt = '';
+      im.src = url(i);
+      var sp = document.createElement('span');
+      sp.textContent = String(i);
+      b.appendChild(im);
+      b.appendChild(sp);
+      frag.appendChild(b);
+    }
+    gridEl.appendChild(frag);
+  }
+  function markCurrent() {
+    var cells = gridEl.querySelectorAll('.pcell');
+    for (var i = 0; i < cells.length; i++) {
+      if (parseInt(cells[i].getAttribute('data-p'), 10) === state.page) cells[i].classList.add('cur');
+      else cells[i].classList.remove('cur');
+    }
+  }
+  function openGrid() {
+    pagesEl.classList.add('open');
+    buildGrid(); markCurrent();
+    gridBtn.setAttribute('aria-expanded', 'true');
+    var cur = gridEl.querySelector('.pcell.cur');
+    if (cur && cur.scrollIntoView) setTimeout(function () { cur.scrollIntoView({ block: 'center' }); }, 40);
+    if (pcloseEl.focus) pcloseEl.focus();
+  }
+  function closeGrid() {
+    pagesEl.classList.remove('open');
+    gridBtn.setAttribute('aria-expanded', 'false');
+    if (gridBtn.focus) gridBtn.focus();
+  }
+  gridBtn.addEventListener('click', openGrid);
+  pcloseEl.addEventListener('click', closeGrid);
+  gridEl.addEventListener('click', function (e) {
+    var node = e.target;
+    while (node && node !== gridEl && !(node.className && String(node.className).indexOf('pcell') === 0)) node = node.parentNode;
+    if (!node || node === gridEl) return;
+    var n = parseInt(node.getAttribute('data-p'), 10);
+    if (n) { go(n); closeGrid(); }
+  });
+  pagesEl.addEventListener('click', function (e) { if (e.target === pagesEl) closeGrid(); });
+  document.addEventListener('keydown', function (e) {
+    if (!pagesEl.classList.contains('open')) return;
+    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); closeGrid(); }
+  });
+
   load();
   layout();
+  if (twoUp) state.page = spreadOf(state.page)[0];
   ui();
   paint();
   preloadAround();
+  syncUrl();
 })();
 </script>
 </body>
