@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BHAKUM SERIES · The Art of Dying While Living</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="description" content="BHAKUM SERIES: The Art of Dying While Living, a short film and the book it comes from.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BHAKUM SERIES · The Art of Dying While Living">
+<meta property="og:description" content="A short film, and the book it comes from, readable here.">
+<meta property="og:image" content="cover.jpg">
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --ink:#f2efe9;
+    --muted:#a8a29a;
+    --bg:#0a0a0b;
+    --line:rgba(255,255,255,.08);
+    --gold:#d8a23e;
+    --gold-ink:#2a1a03;
+    --page-ratio:0.78758;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{margin:0;padding:0}
+  html,body{overflow-x:hidden}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* header */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:rgba(10,10,11,.82);
+    -webkit-backdrop-filter:saturate(140%) blur(12px);
+    backdrop-filter:saturate(140%) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .bar{
+    max-width:1100px;margin:0 auto;
+    padding:15px clamp(16px,4vw,40px);
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+  }
+  .brand{
+    color:var(--ink);text-decoration:none;
+    font-weight:700;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
+  }
+  .menu{display:flex;align-items:center;gap:clamp(14px,2vw,26px);flex-wrap:wrap;justify-content:flex-end}
+  .menu a{
+    color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:.04em;
+    padding:3px 0;border-bottom:1px solid transparent;
+    transition:color .15s ease,border-color .15s ease;
+  }
+  .menu a:hover{color:var(--ink);border-bottom-color:rgba(242,239,233,.35)}
+
+  main{max-width:1100px;margin:0 auto;padding:clamp(34px,6vw,76px) clamp(16px,4vw,40px) 0;text-align:center}
+
+  /* the film */
+  h1{
+    font-family:Georgia,"Times New Roman",Times,serif;font-weight:400;
+    font-size:clamp(28px,4.4vw,46px);line-height:1.15;letter-spacing:.005em;
+    margin:0 auto 12px;max-width:22ch;text-wrap:balance;
+  }
+  .runtime{
+    color:var(--muted);font-size:clamp(11px,1.4vw,13px);
+    letter-spacing:.18em;text-transform:uppercase;margin:0 0 clamp(26px,4vw,40px);
+  }
+  .frame{
+    position:relative;width:100%;aspect-ratio:16/9;
+    background:#000;border-radius:6px;overflow:hidden;
+    box-shadow:0 24px 70px rgba(0,0,0,.55);
+  }
+  video{display:block;width:100%;height:100%;background:#000}
+  .close{
+    color:var(--muted);font-size:clamp(13px,1.7vw,15px);line-height:1.6;
+    margin:clamp(22px,4vw,32px) 0 0;
+  }
+
+  /* section marker between the film and the book */
+  .divider{
+    display:flex;align-items:center;gap:clamp(14px,2.4vw,24px);
+    margin-top:clamp(52px,8vw,104px);
+  }
+  .divider::before,.divider::after{content:"";flex:1 1 0;height:1px;background:var(--line)}
+  .divider span{
+    color:var(--muted);
+    font-size:clamp(11px,1.4vw,12.5px);letter-spacing:.18em;text-transform:uppercase;
+    white-space:nowrap;line-height:1;padding:0 2px;
+  }
+
+  /* the book, readable */
+  .booksec{
+    position:relative;isolation:isolate;
+    margin-top:0;
+    padding-top:clamp(38px,5vw,66px);
+    scroll-margin-top:76px;
+  }
+  /* room light: warm amber falling across the section from behind the book,
+     dying out before the text, with a faint dark vignette at the outer edges */
+  .booksec::before{
+    content:"";position:absolute;z-index:0;pointer-events:none;
+    inset:-4% -8% -8% -8%;
+    background:
+      radial-gradient(44% 56% at 26% 50%,
+        rgba(216,162,62,.22), rgba(216,162,62,.075) 44%, rgba(216,162,62,0) 71%),
+      radial-gradient(76% 84% at 42% 50%,
+        rgba(0,0,0,0) 50%, rgba(0,0,0,.34) 100%);
+  }
+  h2{
+    font-family:Georgia,"Times New Roman",Times,serif;font-weight:400;
+    font-size:clamp(23px,3vw,31px);letter-spacing:.01em;margin:0 0 10px;
+  }
+  .bookcard{
+    position:relative;z-index:1;
+    display:flex;align-items:center;justify-content:center;
+    gap:clamp(28px,5vw,68px);
+    padding:clamp(4px,1vw,14px) 0 clamp(8px,1.6vw,20px);
+  }
+
+  /* the book as an object: glow behind, spine edge, page edge, shadow */
+  .bookobj{position:relative;flex:0 0 auto}
+  .bookobj::before{
+    content:"";position:absolute;inset:-18% -14%;z-index:0;pointer-events:none;
+    background:radial-gradient(52% 48% at 50% 44%,
+      rgba(216,162,62,.46), rgba(216,162,62,.16) 44%, rgba(216,162,62,0) 72%);
+    filter:blur(34px);
+  }
+  .bookcover{
+    position:relative;z-index:1;
+    width:clamp(150px,26vw,280px);height:auto;display:block;
+    border-radius:2px 4px 4px 2px;
+    box-shadow:0 34px 62px rgba(0,0,0,.72), 0 10px 22px rgba(0,0,0,.55);
+  }
+  .bookobj::after{
+    content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    border-radius:2px 4px 4px 2px;
+    background:
+      linear-gradient(90deg,
+        rgba(0,0,0,.42), rgba(0,0,0,.12) 5%, rgba(255,255,255,.10) 7.5%,
+        rgba(0,0,0,.07) 11%, rgba(0,0,0,0) 17%),
+      linear-gradient(270deg,
+        rgba(255,255,255,.20), rgba(255,255,255,.05) 2%, rgba(0,0,0,0) 4%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+  }
+
+  .bookmeta{max-width:420px;text-align:left}
+  .eyebrow{
+    margin:0 0 clamp(10px,1.5vw,15px);
+    color:var(--gold);
+    font-size:clamp(10.5px,1.1vw,12px);font-weight:600;
+    letter-spacing:.2em;text-transform:uppercase;
+  }
+  .bookmeta h2{
+    font-family:Georgia,"Times New Roman",Times,serif;font-weight:400;
+    font-size:clamp(27px,3.9vw,42px);line-height:1.1;letter-spacing:.005em;
+    color:var(--ink);max-width:none;
+    margin:0 0 clamp(12px,1.7vw,18px);
+  }
+  .bookmeta .byline{
+    font-family:inherit;font-style:normal;
+    color:rgba(242,239,233,.74);
+    font-size:clamp(14px,1.5vw,16.5px);letter-spacing:.01em;
+    margin:0 0 clamp(10px,1.4vw,14px);max-width:none;
+  }
+  .bookmeta .meta{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    color:#8d8780;font-size:clamp(12px,1.35vw,14px);letter-spacing:.01em;
+    margin:0 0 clamp(20px,3vw,30px);
+  }
+  .bookmeta .meta svg{
+    width:1.15em;height:1.15em;flex:0 0 auto;opacity:.85;
+    fill:none;stroke:currentColor;stroke-width:1.5;
+    stroke-linecap:round;stroke-linejoin:round;
+  }
+  .bookmeta .meta .dot{opacity:.55}
+
+  .readbtn{
+    display:inline-flex;align-items:center;gap:10px;
+    text-decoration:none;
+    font-size:15px;letter-spacing:.01em;font-weight:700;
+    color:var(--gold-ink);background:var(--gold);
+    border:0;border-radius:999px;
+    padding:13px 24px 13px 18px;
+    box-shadow:0 14px 30px rgba(216,162,62,.16);
+    transition:background .15s ease,box-shadow .15s ease;
+  }
+  .readbtn:hover{background:#c8933a;box-shadow:0 16px 34px rgba(216,162,62,.24)}
+  .readbtn svg{
+    width:20px;height:20px;display:block;flex:0 0 auto;
+    fill:none;stroke:currentColor;stroke-width:1.6;
+    stroke-linecap:round;stroke-linejoin:round;
+  }
+  @media (max-width:640px){
+    .bookcard{flex-direction:column;text-align:center;gap:clamp(24px,7vw,32px)}
+    .bookcover{width:clamp(150px,46vw,200px)}
+    .bookmeta{max-width:32ch;margin:0 auto;text-align:center}
+    .bookmeta h2{max-width:none;font-size:clamp(25px,7.2vw,32px)}
+    .bookmeta .meta{justify-content:center}
+  }
+
+  .byline{
+    font-family:Georgia,"Times New Roman",Times,serif;
+    font-style:italic;
+    color:var(--muted);
+    font-size:clamp(13px,1.6vw,15px);
+    letter-spacing:.01em;
+    margin:0 auto 6px;
+    max-width:44ch;
+  }
+  .lede{
+    color:var(--muted);font-size:clamp(12.5px,1.5vw,13.5px);line-height:1.6;
+    margin:0 auto clamp(22px,3.5vw,32px);max-width:46ch;
+    letter-spacing:.02em;
+  }
+  .reader{position:relative;max-width:760px;margin:0 auto}
+  .reader.two-up{max-width:1120px}
+  .stage{display:flex;align-items:center;justify-content:center}
+  .pagerow{
+    display:flex;align-items:center;justify-content:center;
+    gap:clamp(10px,2vw,18px);width:100%;
+  }
+  .pagebox{
+    --cur-ratio:var(--page-ratio);
+    position:relative;
+    display:flex;align-items:stretch;
+    gap:clamp(2px,.35vw,6px);
+    width:100%;
+    max-width:calc(min(82vh, 900px) * var(--cur-ratio));
+    aspect-ratio:var(--cur-ratio);
+  }
+  .leaf{
+    flex:1 1 0;min-width:0;height:100%;
+    background:#fff;border-radius:2px;overflow:hidden;
+    box-shadow:0 22px 60px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.4);
+  }
+  .leaf img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+
+  .fsclose{
+    display:none;position:absolute;top:12px;right:12px;z-index:3;
+    width:40px;height:40px;border-radius:999px;padding:0;
+    background:rgba(20,20,22,.72);border:1px solid rgba(255,255,255,.16);
+    color:var(--ink);font-size:20px;line-height:1;cursor:pointer;place-items:center;
+  }
+  .fsclose:hover{background:rgba(40,40,44,.92)}
+  .reader:fullscreen,.reader.immersive{
+    background:#0b0b0c;max-width:none;width:100%;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:clamp(14px,3vh,44px) clamp(12px,3vw,56px);
+    overflow:auto;
+  }
+  .reader.immersive{position:fixed;inset:0;z-index:9999;margin:0}
+  .reader:fullscreen .stage,.reader.immersive .stage{flex:1 1 auto;min-height:0;width:100%}
+  .reader:fullscreen .pagerow,.reader.immersive .pagerow{width:100%}
+  .reader:fullscreen .pagebox,.reader.immersive .pagebox{
+    max-width:calc(min(84vh,1500px) * var(--cur-ratio));
+  }
+  .reader:fullscreen .progress,.reader.immersive .progress{max-width:760px;margin-left:auto;margin-right:auto}
+  .reader:fullscreen .fsclose,.reader.immersive .fsclose{display:grid}
+  body.noscroll{overflow:hidden}
+  .ph{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    margin:0;color:#8a8a8a;background:#fff;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  }
+  .arrow{
+    flex:0 0 auto;
+    width:42px;height:42px;border-radius:999px;
+    display:grid;place-items:center;
+    background:rgba(20,20,22,.62);border:1px solid rgba(255,255,255,.14);
+    color:var(--ink);font-size:19px;line-height:1;cursor:pointer;padding:0;
+    transition:background .15s ease,border-color .15s ease,opacity .15s ease;
+  }
+  .arrow:hover:not(:disabled){background:rgba(40,40,44,.9);border-color:rgba(255,255,255,.3)}
+  .arrow:disabled{opacity:.25;cursor:default}
+
+  .progress{height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin:clamp(14px,2.5vw,20px) 0 0}
+  .progress span{display:block;height:100%;width:0;background:rgba(242,239,233,.55);transition:width .18s ease}
+
+  .controls{
+    display:flex;align-items:center;justify-content:center;
+    gap:clamp(10px,2.5vw,22px);margin-top:clamp(14px,2.5vw,20px);
+  }
+  .btn{
+    font:inherit;font-size:13px;letter-spacing:.05em;
+    color:var(--ink);background:transparent;
+    border:1px solid rgba(255,255,255,.18);border-radius:999px;
+    padding:9px 18px;cursor:pointer;
+    transition:background .15s ease,border-color .15s ease,opacity .15s ease;
+  }
+  .btn:hover:not(:disabled){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.32)}
+  .btn:disabled{opacity:.3;cursor:default}
+  .pager{
+    display:flex;align-items:center;gap:6px;margin:0;
+    color:var(--muted);font-size:13px;letter-spacing:.06em;
+    font-variant-numeric:tabular-nums;
+  }
+  .pager input{
+    font:inherit;font-size:13px;color:var(--ink);
+    background:transparent;border:1px solid rgba(255,255,255,.14);border-radius:6px;
+    padding:6px 4px;width:52px;text-align:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .pager input:focus{outline:none;border-color:rgba(255,255,255,.4)}
+  .pager input::-webkit-outer-spin-button,.pager input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .pager input[type=number]{-moz-appearance:textfield;appearance:textfield}
+
+  .quiet{
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+    gap:10px 18px;margin:14px 0 0;
+    color:var(--muted);font-size:12.5px;letter-spacing:.03em;
+  }
+  .quiet button{
+    font:inherit;font-size:12.5px;letter-spacing:.03em;
+    color:var(--muted);background:none;border:none;padding:2px 0;cursor:pointer;
+    border-bottom:1px solid rgba(255,255,255,.22);
+  }
+  .quiet button:hover{color:var(--ink);border-bottom-color:rgba(242,239,233,.5)}
+  .quiet button[aria-pressed="true"]{color:var(--ink);border-bottom-color:rgba(242,239,233,.5)}
+  .chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0 0}
+  .chips .label{color:var(--muted);font-size:12px;letter-spacing:.06em}
+  .chips button{
+    font:inherit;font-size:12px;font-variant-numeric:tabular-nums;
+    color:var(--ink);background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.12);border-radius:999px;
+    padding:4px 11px;cursor:pointer;
+  }
+  .chips button:hover{background:rgba(255,255,255,.1)}
+
+  /* footer */
+  .foot{margin-top:clamp(64px,9vw,120px);border-top:1px solid var(--line)}
+  .footin{
+    max-width:1100px;margin:0 auto;
+    padding:clamp(28px,4vw,44px) clamp(16px,4vw,40px) clamp(36px,5vw,56px);
+    display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  }
+  .brand-foot{font-weight:700;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;margin:0}
+  .links{display:flex;gap:clamp(16px,3vw,28px);flex-wrap:wrap}
+  .links a{
+    color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:.04em;
+    padding-bottom:2px;border-bottom:1px solid transparent;
+    transition:color .15s ease,border-color .15s ease;
+  }
+  .links a:hover{color:var(--ink);border-bottom-color:rgba(242,239,233,.35)}
+
+  @media (max-width:760px){
+    .frame{border-radius:4px}
+    .close{margin-top:20px}
+    .arrow{display:none}
+  }
+  @media (max-width:560px){
+    .footin{flex-direction:column;align-items:flex-start;gap:16px}
+    .controls{gap:8px}
+    .btn{padding:10px 14px;font-size:12.5px}
+  }
+</style>
+</head>
+<body id="top">
+
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="#top">BHAKUM SERIES</a>
+    <nav class="menu" aria-label="Sections">
+      <a href="#book">Book sample</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="film" id="film">
+    <h1>The Art of Dying While Living</h1>
+    <p class="runtime">1 min 6 s</p>
+    <div class="frame">
+      <video
+        controls
+        playsinline
+        preload="metadata"
+        poster="poster.jpg"
+        controlslist="nodownload noplaybackrate"
+        disablepictureinpicture>
+        <source src="video.mp4" type="video/mp4">
+        Your browser cannot play this video.
+      </video>
+    </div>
+    <p class="close">Press play. Sound on, full screen if you can.</p>
+  </section>
+
+  <div class="divider" aria-hidden="true"><span>Explore the book</span></div>
+
+  <section class="booksec" id="book">
+    <div class="bookcard">
+      <div class="bookobj">
+        <img class="bookcover" src="cover.jpg" alt="Cover of The Art of Dying While Living" width="1143" height="1600" decoding="async">
+      </div>
+      <div class="bookmeta">
+        <p class="eyebrow">Book sample</p>
+        <h2>Death and the Art of Dying While Living</h2>
+        <p class="byline">By Prodiklatro Wisma Charan</p>
+        <p class="meta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 5.5h5.2c1.3 0 2.3.9 2.3 2.1v11.9c0-1.2-1-2.1-2.3-2.1H4.5z"/><path d="M19.5 5.5h-5.2c-1.3 0-2.3.9-2.3 2.1v11.9c0-1.2 1-2.1 2.3-2.1h5.2z"/></svg><span>262 pages</span><span class="dot" aria-hidden="true">&middot;</span><span>Readable here</span></p>
+        <a class="readbtn" href="read.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.9c-1.5-1.1-3.3-1.7-5.1-1.7H4.9v11.3h2c1.8 0 3.6.6 5.1 1.7"/><path d="M12 6.9c1.5-1.1 3.3-1.7 5.1-1.7h2v11.3h-2c-1.8 0-3.6.6-5.1 1.7"/><path d="M12 6.9v11.3"/></svg><span>Read book</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="footin">
+    <p class="brand-foot">BHAKUM SERIES</p>
+    <nav class="links" aria-label="BHAKUM SERIES elsewhere">
+      <a href="https://www.instagram.com/bhakum.series/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://wa.me/6281246586408" target="_blank" rel="noopener noreferrer">Contact Mitha</a>
+      <a href="https://www.youtube.com/@BHAKUM-BhaktiKepadaUmatManusia" target="_blank" rel="noopener noreferrer">YouTube</a>
+    </nav>
+  </div>
+</footer>
+
+
+</body>
+</html>
