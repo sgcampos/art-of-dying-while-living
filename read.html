@@ -182,6 +182,10 @@
   .pcell span{display:block;margin-top:6px}
   .pcell.cur img{outline:2px solid var(--gold);outline-offset:2px}
   .pcell.cur span{color:var(--gold)}
+  @media (prefers-reduced-motion: reduce){
+    .pcell img{transition:none}
+    .pcell:hover img{transform:none}
+  }
 </style>
 </head>
 <body>
