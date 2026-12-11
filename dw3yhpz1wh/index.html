@@ -6,32 +6,82 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
 <title>Death And The Art of Dying while Living</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="reader.css">
 </head>
-<body>
-<header id="bar">
-  <div id="bar-title">Death And The Art of Dying while Living</div>
-  <button id="toc-button" type="button" aria-label="Chapter list">Contents</button>
+<body class="theme-white">
+
+<div id="viewer" aria-label="Book pages"></div>
+
+<header id="bar-top">
+  <button id="back" class="icon-btn" type="button" aria-label="Back">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div id="chapter-name">&nbsp;</div>
+  <button id="open-toc" class="icon-btn" type="button" aria-label="Contents">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
 </header>
 
-<main id="viewer" aria-label="Book pages"></main>
+<footer id="bar-bottom">
+  <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in book" disabled>
+  <div id="bar-row">
+    <button id="open-aa" class="aa-btn" type="button" aria-label="Display settings">Aa</button>
+    <span id="chapter-pos"></span>
+    <span id="percent">0%</span>
+  </div>
+</footer>
 
-<div id="toc" hidden>
+<div id="scrim" hidden></div>
+
+<section id="aa" class="sheet" aria-label="Display settings" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="row">
+    <span class="label">Theme</span>
+    <div class="row-body themes">
+      <button class="swatch" type="button" data-theme="white" aria-pressed="true" aria-label="White theme"><span>Aa</span></button>
+      <button class="swatch" type="button" data-theme="sepia" aria-pressed="false" aria-label="Sepia theme"><span>Aa</span></button>
+      <button class="swatch" type="button" data-theme="dark" aria-pressed="false" aria-label="Dark theme"><span>Aa</span></button>
+    </div>
+  </div>
+  <div class="row">
+    <span class="label">Font</span>
+    <div class="row-body">
+      <button class="pill serif" type="button" data-font="serif" aria-pressed="true">Serif</button>
+      <button class="pill sans" type="button" data-font="sans" aria-pressed="false">Sans</button>
+    </div>
+  </div>
+  <div class="row">
+    <span class="label">Size</span>
+    <div class="row-body">
+      <button class="pill step" type="button" id="size-down" aria-label="Smaller text">A&minus;</button>
+      <div class="dots" id="size-dots" aria-hidden="true"></div>
+      <button class="pill step" type="button" id="size-up" aria-label="Larger text">A&plus;</button>
+    </div>
+  </div>
+  <div class="row">
+    <span class="label">Spacing</span>
+    <div class="row-body">
+      <button class="pill" type="button" data-spacing="0" aria-pressed="false">Tight</button>
+      <button class="pill" type="button" data-spacing="1" aria-pressed="true">Normal</button>
+      <button class="pill" type="button" data-spacing="2" aria-pressed="false">Loose</button>
+    </div>
+  </div>
+</section>
+
+<section id="toc" aria-label="Contents" hidden>
   <div id="toc-head">
-    <span>Chapters</span>
-    <button id="toc-close" type="button" aria-label="Close chapter list">Close</button>
+    <span>Contents</span>
+    <button id="toc-close" class="icon-btn" type="button" aria-label="Close contents">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
   </div>
   <nav id="toc-list"></nav>
-</div>
+</section>
 
-<div id="foot">
-  <div id="progress"><div id="progress-fill"></div></div>
-  <div id="foot-line"><span id="chapter-name"></span><span id="percent"></span></div>
-</div>
-
-<div id="loading">Opening the book…</div>
+<div id="loading">Opening the book&hellip;</div>
 
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/epub.min.js"></script>
