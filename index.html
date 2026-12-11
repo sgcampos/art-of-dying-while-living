@@ -358,7 +358,61 @@
     .controls{gap:8px}
     .btn{padding:10px 14px;font-size:12.5px}
   }
+  /* ---- motion: the images carry the life, the words stay still ---- */
+  .frame{isolation:isolate;will-change:transform}
+  .frame video{position:relative;z-index:1;background:transparent}
+  .frame .poster{position:absolute;inset:-7%;z-index:0;overflow:hidden;pointer-events:none;
+    transition:opacity .9s ease}
+  .frame .poster img{width:100%;height:100%;object-fit:cover;display:block;
+    transform-origin:50% 50%;will-change:transform;
+    animation:posterDrift 36s ease-in-out infinite alternate}
+  .frame.playing .poster{opacity:0}
+  @keyframes posterDrift{
+    0%{transform:scale(1.06) translate3d(-1.4%,-.9%,0)}
+    50%{transform:scale(1.13) translate3d(.6%,.7%,0)}
+    100%{transform:scale(1.08) translate3d(1.4%,-.5%,0)}
+  }
+  .bookcard{perspective:1100px}
+  .bookobj{animation:bookFloat 9.5s ease-in-out infinite;will-change:transform}
+  @keyframes bookFloat{
+    0%,100%{transform:translate3d(0,0,0)}
+    50%{transform:translate3d(0,-7px,0)}
+  }
+  .bookobj::before{animation:glowBreathe 8.5s ease-in-out infinite}
+  @keyframes glowBreathe{
+    0%,100%{opacity:.7;transform:scale(.97)}
+    50%{opacity:1;transform:scale(1.05)}
+  }
+  .bookcover,.bookobj::after{
+    transition:transform .5s cubic-bezier(.22,.61,.36,1);
+    transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  }
+  .js .reveal{opacity:0;transition:opacity 1s cubic-bezier(.22,.61,.36,1)}
+  .js .reveal.in{opacity:1}
+  .js .rise{opacity:0;
+    transform:translate3d(0,calc(16px + var(--par,0px)),0);
+    transition:opacity 1.1s cubic-bezier(.22,.61,.36,1),transform 1.1s cubic-bezier(.22,.61,.36,1)}
+  .js .rise.in{opacity:1;transform:translate3d(0,var(--par,0px),0)}
+  .js .divider::before,.js .divider::after{
+    transform:scaleX(0);transition:transform 1.2s cubic-bezier(.22,.61,.36,1)}
+  .js .divider::before{transform-origin:left center}
+  .js .divider::after{transform-origin:right center}
+  .js .divider.in::before,.js .divider.in::after{transform:scaleX(1)}
+  #softlight{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;
+    transition:opacity 1.2s ease;
+    background:radial-gradient(38vmax 38vmax at var(--lx,50%) var(--ly,40%),
+      rgba(216,162,62,.055), rgba(216,162,62,.02) 42%, rgba(216,162,62,0) 70%)}
+  @media (hover:hover) and (pointer:fine){#softlight{opacity:1}}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .js .reveal,.js .rise{opacity:1!important;transform:none!important;transition:none!important}
+    .js .divider::before,.js .divider::after{transform:scaleX(1)!important;transition:none!important}
+    .frame .poster img,.bookobj,.bookobj::before{animation:none!important}
+    .bookcover,.bookobj::after{transition:none!important;transform:none!important}
+    #softlight{display:none!important}
+  }
 </style>
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body id="top">
 
@@ -373,31 +427,32 @@
 
 <main>
   <section class="film" id="film">
-    <h1>The Art of Dying While Living</h1>
-    <p class="runtime">1 min 6 s</p>
-    <div class="frame">
+    <h1 class="reveal">The Art of Dying While Living</h1>
+    <p class="runtime reveal">1 min 6 s</p>
+    <div class="frame rise">
+      <div class="poster" aria-hidden="true"><img src="poster.jpg" alt="" decoding="async"></div>
       <video
         controls
+        poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
         playsinline
         preload="metadata"
-        poster="poster.jpg"
         controlslist="nodownload noplaybackrate"
         disablepictureinpicture>
         <source src="video.mp4" type="video/mp4">
         Your browser cannot play this video.
       </video>
     </div>
-    <p class="close">Press play. Sound on, full screen if you can.</p>
+    <p class="close reveal">Press play. Sound on, full screen if you can.</p>
   </section>
 
-  <div class="divider" aria-hidden="true"><span>Explore the book</span></div>
+  <div class="divider reveal" aria-hidden="true"><span>Explore the book</span></div>
 
   <section class="booksec" id="book">
     <div class="bookcard">
-      <div class="bookobj">
+      <div class="bookobj rise">
         <img class="bookcover" src="cover.jpg" alt="Cover of The Art of Dying While Living" width="1143" height="1600" decoding="async">
       </div>
-      <div class="bookmeta">
+      <div class="bookmeta reveal">
         <p class="eyebrow">Book sample</p>
         <h2>Death and the Art of Dying While Living</h2>
         <p class="byline">By Prodiklatro Wisma Charan</p>
@@ -420,5 +475,77 @@
 </footer>
 
 
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var still = !!(reduce && reduce.matches);
+  var frame = document.querySelector('.frame');
+  var video = document.querySelector('.frame video');
+  if (video && frame) {
+    video.addEventListener('play', function(){ frame.classList.add('playing'); }, {once:true});
+  }
+  var targets = document.querySelectorAll('.reveal, .rise');
+  if ('IntersectionObserver' in window && !still) {
+    var io = new IntersectionObserver(function(entries){
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) { entries[i].target.classList.add('in'); io.unobserve(entries[i].target); }
+      }
+    }, {threshold: 0.15, rootMargin: '0px 0px -8% 0px'});
+    for (var j = 0; j < targets.length; j++) io.observe(targets[j]);
+  } else {
+    for (var k = 0; k < targets.length; k++) targets[k].classList.add('in');
+  }
+  setTimeout(function(){
+    for (var m = 0; m < targets.length; m++) targets[m].classList.add('in');
+  }, 2200);
+  var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if (fine && !still) {
+    var light = document.createElement('div');
+    light.id = 'softlight';
+    light.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(light);
+    var ticking = false, lx = 50, ly = 40;
+    document.addEventListener('pointermove', function(ev){
+      lx = ev.clientX / window.innerWidth * 100;
+      ly = ev.clientY / window.innerHeight * 100;
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(function(){
+          document.documentElement.style.setProperty('--lx', lx.toFixed(2) + '%');
+          document.documentElement.style.setProperty('--ly', ly.toFixed(2) + '%');
+          ticking = false;
+        });
+      }
+    }, {passive:true});
+  }
+  var card = document.querySelector('.bookcard'), book = document.querySelector('.bookobj');
+  if (fine && card && book && !still) {
+    card.addEventListener('pointermove', function(ev){
+      var r = card.getBoundingClientRect();
+      var px = (ev.clientX - r.left) / r.width - 0.5;
+      var py = (ev.clientY - r.top) / r.height - 0.5;
+      book.style.setProperty('--ry', (px * 9).toFixed(2) + 'deg');
+      book.style.setProperty('--rx', (-py * 7).toFixed(2) + 'deg');
+    });
+    card.addEventListener('pointerleave', function(){
+      book.style.setProperty('--ry', '0deg');
+      book.style.setProperty('--rx', '0deg');
+    });
+  }
+  if (frame && !still) {
+    var move = function(){
+      var r = frame.getBoundingClientRect();
+      var mid = r.top + r.height / 2 - window.innerHeight / 2;
+      var p = Math.max(-1, Math.min(1, mid / window.innerHeight));
+      frame.style.setProperty('--par', (p * -14).toFixed(1) + 'px');
+    };
+    var queued = false;
+    window.addEventListener('scroll', function(){
+      if (!queued) { queued = true; requestAnimationFrame(function(){ move(); queued = false; }); }
+    }, {passive:true});
+    move();
+  }
+})();
+</script>
 </body>
 </html>
