@@ -30,7 +30,8 @@
   function read(key, fallback) {
     try {
       var raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
+      if (!raw) { return fallback; }
+      try { return JSON.parse(raw); } catch (e) { return raw; }
     } catch (e) { return fallback; }
   }
   function write(key, value) {
